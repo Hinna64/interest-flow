@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InterestFlow - Turn Visitors Into Buyers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0D1117;
+            --bg-secondary: #161B22;
+            --fg: #F0F6FC;
+            --muted: #8B949E;
+            --accent: #FF6B4A;
+            --accent-glow: rgba(255, 107, 74, 0.25);
+            --teal: #00D4AA;
+            --teal-glow: rgba(0, 212, 170, 0.15);
+            --card: #21262D;
+            --border: #30363D;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+
+        /* Background Effects */
+        .bg-pattern {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; opacity: 0.5;
+            background-image: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, var(--accent-glow), transparent),
+                radial-gradient(ellipse 60% 40% at 80% 60%, var(--teal-glow), transparent);
+        }
+        .grid-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .particle {
+            position: absolute; border-radius: 50%; pointer-events: none;
+            animation: float 20s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-25px) translateX(10px); }
+            50% { transform: translateY(-15px) translateX(-15px); }
+            75% { transform: translateY(-35px) translateX(5px); }
+        }
+
+        /* Smartphone Visual - Mobile First */
+        .phone-frame {
+            width: 240px;
+            height: 480px;
+            background: linear-gradient(145deg, #2D333B, #21262D);
+            border-radius: 32px;
+            padding: 8px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+        @media (min-width: 480px) {
+            .phone-frame { width: 280px; height: 560px; padding: 10px; border-radius: 40px; }
+        }
+        @media (min-width: 768px) {
+            .phone-frame { width: 300px; height: 600px; padding: 12px; border-radius: 44px; }
+        }
+        @media (min-width: 1024px) {
+            .phone-frame { width: 320px; height: 640px; }
+        }
+        .phone-screen {
+            width: 100%; height: 100%;
+            background: #0F1218; border-radius: 26px;
+            overflow: hidden; position: relative;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            padding: 50px 16px 16px 16px;
+        }
+        @media (min-width: 768px) {
+            .phone-screen { border-radius: 32px; padding: 60px 20px 20px 20px; }
+        }
+        @media (min-width: 1024px) {
+            .phone-screen { border-radius: 36px; }
+        }
+        .phone-notch {
+            width: 80px; height: 22px;
+            background: #0D1117;
+            border-radius: 0 0 14px 14px;
+            position: absolute; top: 8px; left: 50%;
+            transform: translateX(-50%); z-index: 20;
+        }
+        @media (min-width: 768px) {
+            .phone-notch { width: 100px; height: 24px; top: 10px; }
+        }
+        @media (min-width: 1024px) {
+            .phone-notch { width: 120px; height: 28px; border-radius: 0 0 20px 20px; top: 12px; }
+        }
+
+        /* Funnel Stages - Mobile Optimized */
+        .funnel-container { 
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 6px; 
+        }
+        @media (min-width: 768px) { .funnel-container { gap: 8px; } }
+        @media (min-width: 1024px) { .funnel-container { gap: 10px; } }
+        
+        .funnel-stage {
+            width: 100%; display: flex; justify-content: center; position: relative;
+            opacity: 0; transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .funnel-stage.visible { opacity: 1; transform: translateY(0); }
+        .stage-box {
+            width: 100%; padding: 10px 12px; border-radius: 6px;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s ease;
+        }
+        @media (min-width: 480px) { .stage-box { padding: 12px 14px; } }
+        @media (min-width: 768px) { .stage-box { padding: 14px 16px; border-radius: 8px; } }
+        @media (min-width: 1024px) { .stage-box { padding: 16px; } }
+        
+        .stage-1 .stage-box { width: 100%; background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); }
+        .stage-1 .stage-title { color: #60A5FA; }
+        .stage-2 .stage-box { width: 88%; background: rgba(255, 107, 74, 0.1); border-color: rgba(255, 107, 74, 0.3); }
+        .stage-2.highlight .stage-box { background: rgba(255, 107, 74, 0.15); border-color: var(--accent); box-shadow: 0 0 30px var(--accent-glow); transform: scale(1.03); }
+        .stage-2 .stage-title { color: var(--accent); font-weight: 700; }
+        .stage-3 .stage-box { width: 75%; background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.3); }
+        .stage-3 .stage-title { color: #A78BFA; }
+        .stage-4 .stage-box { width: 60%; background: rgba(0, 212, 170, 0.1); border-color: rgba(0, 212, 170, 0.3); }
+        .stage-4 .stage-title { color: var(--teal); }
+        
+        .stage-title { 
+            font-weight: 600; 
+            font-size: 0.7rem; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px; 
+            margin-bottom: 2px; 
+        }
+        @media (min-width: 480px) { .stage-title { font-size: 0.75rem; margin-bottom: 3px; } }
+        @media (min-width: 768px) { .stage-title { font-size: 0.85rem; } }
+        @media (min-width: 1024px) { .stage-title { font-size: 0.9rem; margin-bottom: 4px; } }
+        
+        .stage-desc { 
+            font-size: 0.6rem; 
+            color: var(--muted); 
+            line-height: 1.2; 
+        }
+        @media (min-width: 480px) { .stage-desc { font-size: 0.65rem; } }
+        @media (min-width: 768px) { .stage-desc { font-size: 0.68rem; } }
+        @media (min-width: 1024px) { .stage-desc { font-size: 0.7rem; } }
+        
+        .interest-indicator { 
+            position: absolute; right: -80px; top: 50%; transform: translateY(-50%); 
+            display: none; align-items: center; gap: 6px; opacity: 0; 
+            transition: opacity 0.5s ease 1s; 
+        }
+        @media (min-width: 1024px) { 
+            .interest-indicator { right: -100px; display: flex; gap: 8px; } 
+        }
+        .funnel-stage.visible .interest-indicator { opacity: 1; }
+        .indicator-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 10px var(--accent); animation: pulse-dot 2s infinite; }
+        @media (min-width: 1024px) { .indicator-dot { width: 10px; height: 10px; } }
+        .indicator-line { width: 20px; height: 2px; background: var(--accent); }
+        @media (min-width: 1024px) { .indicator-line { width: 30px; } }
+        .indicator-text { color: var(--accent); font-weight: 700; font-size: 10px; white-space: nowrap; text-transform: uppercase; }
+        @media (min-width: 1024px) { .indicator-text { font-size: 12px; } }
+        
+        @keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 74, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(255, 107, 74, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 107, 74, 0); } }
+
+        /* Cards & Interactions - Mobile First */
+        .process-card {
+            background: linear-gradient(145deg, var(--card), rgba(33, 38, 45, 0.5));
+            border: 1px solid var(--border); 
+            border-radius: 16px; 
+            padding: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            position: relative; overflow: hidden;
+        }
+        @media (min-width: 480px) { .process-card { padding: 24px; } }
+        @media (min-width: 768px) { .process-card { border-radius: 20px; padding: 28px; } }
+        .process-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, var(--accent-glow), transparent); opacity: 0; transition: opacity 0.4s ease; }
+        .process-card:hover { transform: translateY(-8px); border-color: rgba(255, 107, 74, 0.5); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); }
+        .process-card:hover::before { opacity: 1; }
+        .process-card:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+        
+        .icon-wrapper { 
+            width: 44px; height: 44px; 
+            border-radius: 12px; 
+            display: flex; align-items: center; justify-content: center; 
+            margin-bottom: 16px; position: relative; z-index: 1; 
+        }
+        @media (min-width: 768px) { .icon-wrapper { width: 56px; height: 56px; border-radius: 14px; margin-bottom: 20px; } }
+
+        /* Section animations */
+        .section-reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        .section-reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Buttons - Mobile First */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #FF8A6B); 
+            color: white; 
+            padding: 14px 24px; 
+            border-radius: 10px;
+            font-weight: 600; font-size: 15px; 
+            border: none; cursor: pointer; 
+            transition: all 0.3s ease; 
+            position: relative; overflow: hidden;
+            text-decoration: none; 
+            display: inline-flex; align-items: center; justify-content: center; 
+            box-shadow: 0 4px 15px rgba(255, 107, 74, 0.2);
+            min-height: 48px;
+        }
+        @media (min-width: 768px) { 
+            .btn-primary { padding: 16px 32px; border-radius: 12px; font-size: 16px; min-height: 52px; } 
+        }
+        .btn-primary::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: left 0.5s ease; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(255, 107, 74, 0.4); }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:active { transform: translateY(0px); }
+        .btn-primary:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+        
+        .btn-secondary {
+            background: transparent; 
+            color: var(--fg); 
+            padding: 14px 24px; 
+            border-radius: 10px; 
+            font-weight: 600; font-size: 15px;
+            border: 1px solid var(--border); 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            text-decoration: none;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @media (min-width: 768px) { 
+            .btn-secondary { padding: 16px 32px; border-radius: 12px; font-size: 16px; min-height: 52px; } 
+        }
+        .btn-secondary:hover { border-color: var(--teal); color: var(--teal); background: rgba(0, 212, 170, 0.05); }
+
+        /* Nav - Mobile First */
+        nav { 
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 100; 
+            padding: 14px 0; 
+            transition: all 0.3s ease; 
+        }
+        @media (min-width: 768px) { nav { padding: 20px 0; } }
+        nav.scrolled { background: rgba(13, 17, 23, 0.92); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+
+        /* Mobile Menu */
+        .mobile-menu { 
+            display: none; 
+            position: absolute; top: 100%; left: 0; width: 100%; 
+            background: rgba(13, 17, 23, 0.98); 
+            backdrop-filter: blur(20px); 
+            border-top: 1px solid var(--border); 
+            padding: 16px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+        }
+        @media (min-width: 768px) { .mobile-menu { padding: 20px; } }
+        .mobile-menu.active { display: block; }
+        .mobile-menu a { 
+            display: block; 
+            padding: 14px 0; 
+            border-bottom: 1px solid var(--border); 
+            color: var(--fg); 
+            text-decoration: none; 
+            font-size: 15px;
+            min-height: 48px;
+        }
+        @media (min-width: 768px) { .mobile-menu a { padding: 12px 0; font-size: 14px; min-height: 44px; } }
+        .mobile-menu a:last-child { border-bottom: none; }
+
+        /* Utilities */
+        .counter { 
+            font-size: 36px; 
+            font-weight: 700; 
+            background: linear-gradient(135deg, var(--accent), var(--teal)); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; 
+            line-height: 1; 
+        }
+        @media (min-width: 480px) { .counter { font-size: 42px; } }
+        @media (min-width: 768px) { .counter { font-size: 48px; } }
+        @media (min-width: 1024px) { .counter { font-size: 52px; } }
+        
+        .glow-text { text-shadow: 0 0 40px var(--accent-glow); }
+        
+        .flow-arrow { display: none; }
+        @media (min-width: 768px) { .flow-arrow { display: block; } }
+
+        /* FAQ Accordion */
+        .faq-item { border-bottom: 1px solid var(--border); }
+        .faq-question { cursor: pointer; min-height: 48px; }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .faq-answer.open { max-height: 500px; }
+
+        /* Comparison & Warning Boxes */
+        .warning-box { background: linear-gradient(145deg, rgba(239, 68, 68, 0.1), rgba(127, 29, 29, 0.05)); border: 1px solid rgba(239, 68, 68, 0.2); }
+        .comparison-bad { background: rgba(239, 68, 68, 0.05); border-color: rgba(239, 68, 68, 0.2); }
+        .comparison-good { background: rgba(0, 212, 170, 0.05); border-color: rgba(0, 212, 170, 0.2); }
+
+        /* Testimonial Styles */
+        .testimonial-card {
+            background: linear-gradient(145deg, var(--card), rgba(33, 38, 45, 0.5));
+            border: 1px solid var(--border);
+            border-radius: 16px; 
+            padding: 24px;
+            position: relative;
+        }
+        @media (min-width: 768px) { 
+            .testimonial-card { border-radius: 20px; padding: 32px; } 
+        }
+        .testimonial-card::before {
+            content: '"';
+            position: absolute; top: 16px; left: 16px;
+            font-size: 60px; line-height: 1;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--accent); opacity: 0.2;
+        }
+        @media (min-width: 768px) { 
+            .testimonial-card::before { top: 20px; left: 20px; font-size: 80px; } 
+        }
+
+        /* Mobile-specific improvements */
+        .hero-text h1 {
+            font-size: 2rem;
+            line-height: 1.15;
+        }
+        @media (min-width: 480px) { .hero-text h1 { font-size: 2.25rem; } }
+        @media (min-width: 640px) { .hero-text h1 { font-size: 2.5rem; } }
+        @media (min-width: 768px) { .hero-text h1 { font-size: 3rem; } }
+        @media (min-width: 1024px) { .hero-text h1 { font-size: 3.5rem; } }
+        @media (min-width: 1280px) { .hero-text h1 { font-size: 4rem; } }
+
+        .section-title {
+            font-size: 1.75rem;
+        }
+        @media (min-width: 480px) { .section-title { font-size: 2rem; } }
+        @media (min-width: 640px) { .section-title { font-size: 2.25rem; } }
+        @media (min-width: 768px) { .section-title { font-size: 2.5rem; } }
+        @media (min-width: 1024px) { .section-title { font-size: 3rem; } }
+
+        /* Journey Steps Mobile */
+        .journey-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        @media (min-width: 768px) {
+            .journey-step {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 20px;
+                margin-bottom: 0;
+            }
+        }
+
+        /* Section Spacing Mobile */
+        .section-padding {
+            padding-top: 48px;
+            padding-bottom: 48px;
+        }
+        @media (min-width: 768px) { .section-padding { padding-top: 80px; padding-bottom: 80px; } }
+        @media (min-width: 1024px) { .section-padding { padding-top: 96px; padding-bottom: 96px; } }
+        @media (min-width: 1280px) { .section-padding { padding-top: 128px; padding-bottom: 128px; } }
+
+        /* CTA Section Mobile */
+        .cta-section {
+            padding: 40px 20px;
+            border-radius: 20px;
+        }
+        @media (min-width: 768px) { .cta-section { padding: 60px 40px; border-radius: 24px; } }
+        @media (min-width: 1024px) { .cta-section { padding: 80px 60px; border-radius: 32px; } }
+
+        @media (prefers-reduced-motion: reduce) { 
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } 
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="grid-overlay"></div>
+    <div id="particles"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between relative">
+            <a href="#" class="text-xl sm:text-2xl font-bold tracking-tight"><span style="color: var(--accent);">Interest</span>Flow</a>
+            <div class="hidden md:flex items-center gap-6 lg:gap-8">
+                <a href="#problem" class="text-sm text-gray-400 hover:text-white transition-colors">Problem</a>
+                <a href="#why-it-works" class="text-sm text-gray-400 hover:text-white transition-colors">Why It Works</a>
+                <a href="#strategy" class="text-sm text-gray-400 hover:text-white transition-colors">Strategy</a>
+                <a href="#benefits" class="text-sm text-gray-400 hover:text-white transition-colors">Benefits</a>
+                <a href="#contact" class="btn-primary text-sm py-2.5 px-5">Get Started</a>
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden p-2 z-50" aria-label="Toggle Menu">
+                <svg id="menu-icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                <svg id="menu-icon-close" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <div id="mobile-menu" class="mobile-menu md:hidden">
+                <a href="#problem">Problem</a>
+                <a href="#why-it-works">Why It Works</a>
+                <a href="#strategy">Strategy</a>
+                <a href="#benefits">Benefits</a>
+                <a href="#contact" class="btn-primary text-center mt-4 w-full">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="min-h-screen flex items-center pt-20 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full">
+            <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <div class="section-reveal hero-text order-2 lg:order-1">
+                    <div class="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 mb-6 sm:mb-8 backdrop-blur-sm">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        <span class="text-xs sm:text-sm text-gray-400">Helping businesses convert more visitors</span>
+                    </div>
+                    <h1 class="font-bold leading-tight mb-4 sm:mb-6">Turn Website Visitors Into <span class="glow-text" style="color: var(--accent);">Interested Buyers</span></h1>
+                    <p class="text-base sm:text-lg lg:text-xl text-gray-400 mb-6 sm:mb-10 max-w-lg leading-relaxed">We help businesses capture customer interest and guide potential buyers toward making a purchase.</p>
+                    <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                        <a href="#contact" class="btn-primary w-full sm:w-auto">Start Converting Today</a>
+                        <a href="#strategy" class="btn-secondary w-full sm:w-auto">See How It Works</a>
+                    </div>
+                    <div class="flex gap-8 sm:gap-12 mt-8 sm:mt-12 pt-8 sm:pt-12 border-t border-white/10">
+                        <div><div class="counter" data-target="73">0</div><p class="text-xs sm:text-sm text-gray-500 mt-1">Avg. conversion increase</p></div>
+                        <div><div class="counter" data-target="150">0</div><p class="text-xs sm:text-sm text-gray-500 mt-1">Businesses helped</p></div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center section-reveal order-1 lg:order-2" style="transition-delay: 0.2s;">
+                    <div class="phone-frame" id="phone-funnel">
+                        <div class="phone-screen">
+                            <div class="phone-notch"></div>
+                            <div class="funnel-container">
+                                <div class="funnel-stage stage-1"><div class="stage-box"><div class="stage-title">Awareness</div><div class="stage-desc">Customer learns about product</div></div></div>
+                                <div class="funnel-stage stage-2 highlight">
+                                    <div class="stage-box"><div class="stage-title">Interest</div><div class="stage-desc">Finding info & comparing</div></div>
+                                    <div class="interest-indicator"><div class="indicator-text">Focus</div><div class="indicator-line"></div><div class="indicator-dot"></div></div>
+                                </div>
+                                <div class="funnel-stage stage-3"><div class="stage-box"><div class="stage-title">Decision</div><div class="stage-desc">Ready to purchase</div></div></div>
+                                <div class="funnel-stage stage-4"><div class="stage-box"><div class="stage-title">Action</div><div class="stage-desc">Becomes a customer</div></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BUSINESS PROBLEM SECTION -->
+    <section id="problem" class="section-padding relative z-10" style="background: linear-gradient(180deg, var(--bg) 0%, var(--bg-secondary) 100%);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16 lg:mb-20">
+                <h2 class="section-title font-bold mb-3 sm:mb-4">Is Your Website Losing Potential Customers?</h2>
+                <p class="text-base sm:text-lg text-gray-400 max-w-3xl mx-auto">Many businesses attract visitors daily, but only a small percentage become customers. Without a system to capture interest, potential buyers leave and may never return.</p>
+            </div>
+            
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 max-w-5xl mx-auto">
+                <div class="process-card section-reveal text-center" style="transition-delay: 0.1s;">
+                    <div class="icon-wrapper mx-auto" style="background: linear-gradient(135deg, #EF4444, #DC2626);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></div>
+                    <h3 class="text-base sm:text-lg lg:text-xl font-semibold mb-2 relative z-10">97% Leave Without Action</h3>
+                    <p class="text-gray-400 text-sm relative z-10">Most visitors browse once and never return.</p>
+                </div>
+                
+                <div class="process-card section-reveal text-center" style="transition-delay: 0.2s;">
+                    <div class="icon-wrapper mx-auto" style="background: linear-gradient(135deg, #F59E0B, #D97706);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg></div>
+                    <h3 class="text-base sm:text-lg lg:text-xl font-semibold mb-2 relative z-10">No Follow-up System</h3>
+                    <p class="text-gray-400 text-sm relative z-10">Potential customers slip through the cracks.</p>
+                </div>
+                
+                <div class="process-card section-reveal text-center sm:col-span-2 lg:col-span-1" style="transition-delay: 0.3s;">
+                    <div class="icon-wrapper mx-auto" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+                    <h3 class="text-base sm:text-lg lg:text-xl font-semibold mb-2 relative z-10">Wasted Marketing Budget</h3>
+                    <p class="text-gray-400 text-sm relative z-10">Every visitor that leaves is a missed opportunity.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMMON CHALLENGES -->
+    <section id="common-challenges" class="section-padding relative z-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--accent);">The Reality</span>
+                <h2 class="section-title font-bold mt-3 sm:mt-4">Common Challenges Businesses Face</h2>
+                <p class="text-base sm:text-lg text-gray-400 max-w-3xl mx-auto mt-3 sm:mt-4">Many businesses attract website visitors but struggle to convert those visitors into real customers.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 max-w-4xl mx-auto">
+                <div class="process-card section-reveal flex items-center gap-3 sm:gap-4" style="transition-delay: 0.1s;">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-white/5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+                    <p class="text-sm sm:text-base relative z-10">Visitors come but leave quickly</p>
+                </div>
+                <div class="process-card section-reveal flex items-center gap-3 sm:gap-4" style="transition-delay: 0.15s;">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-white/5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+                    <p class="text-sm sm:text-base relative z-10">Customers show curiosity but no action</p>
+                </div>
+                <div class="process-card section-reveal flex items-center gap-3 sm:gap-4" style="transition-delay: 0.2s;">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-white/5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+                    <p class="text-sm sm:text-base relative z-10">High traffic but low sales</p>
+                </div>
+                <div class="process-card section-reveal flex items-center gap-3 sm:gap-4" style="transition-delay: 0.25s;">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-white/5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+                    <p class="text-sm sm:text-base relative z-10">Potential buyers never return</p>
+                </div>
+            </div>
+
+            <div class="section-reveal text-center mt-8 sm:mt-12 max-w-3xl mx-auto">
+                <p class="text-base sm:text-lg text-gray-300 relative z-10 bg-white/5 p-5 sm:p-6 rounded-xl border border-white/10">
+                    The <span style="color: var(--teal); font-weight: 600;">Interest Stage strategy</span> solves these challenges by keeping visitors engaged.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- WITHOUT STRATEGY WARNING -->
+    <section id="without-strategy" class="section-padding relative z-10" style="background: linear-gradient(180deg, var(--bg-secondary) 0%, transparent 100%);">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal warning-box rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-12 text-center">
+                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 bg-red-500/10">
+                    <svg width="24" height="24" class="sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-bold mb-4 sm:mb-6">What Happens Without an Interest Strategy?</h2>
+                <p class="text-base sm:text-lg text-gray-400 leading-relaxed mb-3 sm:mb-4">
+                    Many businesses attract website traffic but fail to convert visitors because they don't capture interest early.
+                </p>
+                <p class="text-base sm:text-lg text-white leading-relaxed font-medium">
+                    When businesses don't engage visitors at the Interest Stage, potential buyers often leave and never return.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- STRATEGY STEPS -->
+    <section id="strategy" class="section-padding relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16 lg:mb-20">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--accent);">Our Approach</span>
+                <h2 class="section-title font-bold mt-3 sm:mt-4">Interest Engagement Strategy</h2>
+            </div>
+            
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                <div class="process-card section-reveal group" style="transition-delay: 0.1s;">
+                    <div class="flex items-start gap-3 sm:gap-4 relative z-10">
+                        <span class="text-4xl sm:text-5xl font-bold opacity-20">01</span>
+                        <div>
+                            <div class="icon-wrapper" style="background: linear-gradient(135deg, var(--accent), #FF8A6B);"><svg width="20" height="20" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+                            <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Landing Page Optimization</h3>
+                            <p class="text-gray-400 text-sm">Create landing pages that capture attention.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card section-reveal group" style="transition-delay: 0.15s;">
+                    <div class="flex items-start gap-3 sm:gap-4 relative z-10">
+                        <span class="text-4xl sm:text-5xl font-bold opacity-20">02</span>
+                        <div>
+                            <div class="icon-wrapper" style="background: linear-gradient(135deg, var(--teal), #4DFFD4);"><svg width="20" height="20" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+                            <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Lead Capture</h3>
+                            <p class="text-gray-400 text-sm">Encourage visitors to submit contact info.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card section-reveal group" style="transition-delay: 0.2s;">
+                    <div class="flex items-start gap-3 sm:gap-4 relative z-10">
+                        <span class="text-4xl sm:text-5xl font-bold opacity-20">03</span>
+                        <div>
+                            <div class="icon-wrapper" style="background: linear-gradient(135deg, #3B82F6, #60A5FA);"><svg width="20" height="20" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                            <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Engaging Content</h3>
+                            <p class="text-gray-400 text-sm">Provide helpful information and guides.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card section-reveal group" style="transition-delay: 0.25s;">
+                    <div class="flex items-start gap-3 sm:gap-4 relative z-10">
+                        <span class="text-4xl sm:text-5xl font-bold opacity-20">04</span>
+                        <div>
+                            <div class="icon-wrapper" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);"><svg width="20" height="20" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg></div>
+                            <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Email Nurturing</h3>
+                            <p class="text-gray-400 text-sm">Send automated personalized emails.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card section-reveal group sm:col-span-2" style="transition-delay: 0.3s;">
+                    <div class="flex items-start gap-3 sm:gap-4 relative z-10">
+                        <span class="text-4xl sm:text-5xl font-bold opacity-20">05</span>
+                        <div>
+                            <div class="icon-wrapper" style="background: linear-gradient(135deg, #EC4899, #F472B6);"><svg width="20" height="20" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                            <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Conversion Guidance</h3>
+                            <p class="text-gray-400 text-sm">Guide interested customers toward purchase with strategic calls-to-action.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CUSTOMER JOURNEY -->
+    <section id="journey" class="section-padding relative z-10" style="background: linear-gradient(180deg, transparent, var(--bg-secondary));">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--accent);">Visual Flow</span>
+                <h2 class="section-title font-bold mt-3 sm:mt-4">Example Customer Journey</h2>
+            </div>
+            
+            <!-- Mobile: Vertical Stack -->
+            <div class="md:hidden max-w-md mx-auto space-y-3">
+                <div class="journey-step process-card section-reveal">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, var(--accent), #FF8A6B);"><span class="text-lg font-bold">1</span></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">Discovery</h4>
+                        <p class="text-gray-400 text-sm">Customer discovers your product online.</p>
+                    </div>
+                </div>
+                <div class="journey-step process-card section-reveal" style="transition-delay: 0.1s;">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, var(--teal), #4DFFD4);"><span class="text-lg font-bold">2</span></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">Website Visit</h4>
+                        <p class="text-gray-400 text-sm">They visit your website to learn more.</p>
+                    </div>
+                </div>
+                <div class="journey-step process-card section-reveal border-2" style="border-color: var(--accent); box-shadow: 0 0 30px var(--accent-glow); transition-delay: 0.2s;">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--accent);"><span class="text-lg font-bold">3</span></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">Interest Captured</h4>
+                        <p class="text-gray-400 text-sm">Website captures interest through content.</p>
+                    </div>
+                </div>
+                <div class="journey-step process-card section-reveal" style="transition-delay: 0.3s;">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);"><span class="text-lg font-bold">4</span></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">Engagement</h4>
+                        <p class="text-gray-400 text-sm">Visitor subscribes for updates.</p>
+                    </div>
+                </div>
+                <div class="journey-step process-card section-reveal" style="transition-delay: 0.4s;">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, #3B82F6, #60A5FA);"><span class="text-lg font-bold">5</span></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">Purchase Ready</h4>
+                        <p class="text-gray-400 text-sm">Visitor moves closer to buying.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop: Horizontal Flow -->
+            <div class="hidden md:flex items-start justify-center gap-2 lg:gap-4 max-w-5xl mx-auto">
+                <div class="flex-1 section-reveal">
+                    <div class="process-card h-full text-center">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4" style="background: linear-gradient(135deg, var(--accent), #FF8A6B);"><span class="text-xl font-bold">1</span></div>
+                        <h4 class="font-semibold mb-2">Discovery</h4>
+                        <p class="text-gray-400 text-sm">Customer discovers your product online.</p>
+                    </div>
+                </div>
+                <div class="flow-arrow flex items-center h-full pt-16"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                <div class="flex-1 section-reveal" style="transition-delay: 0.1s;">
+                    <div class="process-card h-full text-center">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4" style="background: linear-gradient(135deg, var(--teal), #4DFFD4);"><span class="text-xl font-bold">2</span></div>
+                        <h4 class="font-semibold mb-2">Website Visit</h4>
+                        <p class="text-gray-400 text-sm">They visit your website to learn more.</p>
+                    </div>
+                </div>
+                <div class="flow-arrow flex items-center h-full pt-16"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                <div class="flex-1 section-reveal" style="transition-delay: 0.2s;">
+                    <div class="process-card h-full text-center border" style="border-color: var(--accent); box-shadow: 0 0 40px var(--accent-glow);">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4" style="background: var(--accent);"><span class="text-xl font-bold">3</span></div>
+                        <h4 class="font-semibold mb-2">Interest Captured</h4>
+                        <p class="text-gray-400 text-sm">Website captures interest through content.</p>
+                    </div>
+                </div>
+                <div class="flow-arrow flex items-center h-full pt-16"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                <div class="flex-1 section-reveal" style="transition-delay: 0.3s;">
+                    <div class="process-card h-full text-center">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);"><span class="text-xl font-bold">4</span></div>
+                        <h4 class="font-semibold mb-2">Engagement</h4>
+                        <p class="text-gray-400 text-sm">Visitor subscribes for updates.</p>
+                    </div>
+                </div>
+                <div class="flow-arrow flex items-center h-full pt-16"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                <div class="flex-1 section-reveal" style="transition-delay: 0.4s;">
+                    <div class="process-card h-full text-center">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4" style="background: linear-gradient(135deg, #3B82F6, #60A5FA);"><span class="text-xl font-bold">5</span></div>
+                        <h4 class="font-semibold mb-2">Purchase Ready</h4>
+                        <p class="text-gray-400 text-sm">Visitor moves closer to buying.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VISITOR SIGNS -->
+    <section id="visitor-signs" class="section-padding relative z-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--teal);">Engagement Signals</span>
+                <h2 class="section-title font-bold mt-3 sm:mt-4">Signs a Visitor Is Becoming Interested</h2>
+                <p class="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto mt-3 sm:mt-4">When potential customers interact more deeply, they show signals of interest.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                <div class="process-card section-reveal text-center p-5 sm:p-8" style="transition-delay: 0.1s;">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4" style="background: linear-gradient(135deg, var(--accent), #FF8A6B);">
+                        <svg width="18" height="18" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <h4 class="font-semibold text-sm sm:text-base relative z-10">Spending More Time on Pages</h4>
+                </div>
+                <div class="process-card section-reveal text-center p-5 sm:p-8" style="transition-delay: 0.15s;">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4" style="background: linear-gradient(135deg, var(--teal), #4DFFD4);">
+                        <svg width="18" height="18" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </div>
+                    <h4 class="font-semibold text-sm sm:text-base relative z-10">Reading Detailed Descriptions</h4>
+                </div>
+                <div class="process-card section-reveal text-center p-5 sm:p-8" style="transition-delay: 0.2s;">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4" style="background: linear-gradient(135deg, #3B82F6, #60A5FA);">
+                        <svg width="18" height="18" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                    </div>
+                    <h4 class="font-semibold text-sm sm:text-base relative z-10">Watching Demonstrations</h4>
+                </div>
+                <div class="process-card section-reveal text-center p-5 sm:p-8" style="transition-delay: 0.25s;">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);">
+                        <svg width="18" height="18" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M22 17H2a3 3 0 0 0 3-3V9a3 3 0 0 0 3-3h8a3 3 0 0 0 3 3v5a3 3 0 0 0 3 3z"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    </div>
+                    <h4 class="font-semibold text-sm sm:text-base relative z-10">Subscribing for Updates</h4>
+                </div>
+                <div class="process-card section-reveal text-center p-5 sm:p-8 sm:col-span-2 lg:col-span-1 lg:w-1/2 lg:mx-auto" style="transition-delay: 0.3s;">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4" style="background: linear-gradient(135deg, #EC4899, #F472B6);">
+                        <svg width="18" height="18" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <h4 class="font-semibold text-sm sm:text-base relative z-10">Asking Questions About the Product</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY IT WORKS -->
+    <section id="why-it-works" class="section-padding relative z-10" style="background: linear-gradient(180deg, var(--bg-secondary) 0%, transparent 100%);">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <div class="section-reveal">
+                    <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--teal);">The Science Behind It</span>
+                    <h2 class="section-title font-bold mt-3 sm:mt-4 mb-4 sm:mb-6">Why This Strategy Works</h2>
+                    <div class="space-y-3 sm:space-y-4 text-base sm:text-lg text-gray-400 leading-relaxed">
+                        <p>Most successful businesses don't rely only on attracting visitors. They focus on guiding customers through a structured journey.</p>
+                        <p>The <span class="text-white font-medium">Interest Stage</span> is where potential buyers seriously evaluate your product. Capturing attention here builds trust and keeps customers engaged.</p>
+                        <p>When businesses manage this stage effectively, they increase the chances that visitors will move closer to purchasing.</p>
+                    </div>
+                </div>
+
+                <div class="section-reveal grid grid-cols-2 gap-3 sm:gap-4" style="transition-delay: 0.2s;">
+                    <div class="process-card text-center p-4 sm:p-6">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4" style="background: linear-gradient(135deg, var(--accent), #FF8A6B);"><svg width="18" height="18" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg></div>
+                        <h4 class="font-semibold text-xs sm:text-sm relative z-10">Capture Interest Early</h4>
+                    </div>
+                    <div class="process-card text-center p-4 sm:p-6">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4" style="background: linear-gradient(135deg, var(--teal), #4DFFD4);"><svg width="18" height="18" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg></div>
+                        <h4 class="font-semibold text-xs sm:text-sm relative z-10">Provide Helpful Info</h4>
+                    </div>
+                    <div class="process-card text-center p-4 sm:p-6">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4" style="background: linear-gradient(135deg, #3B82F6, #60A5FA);"><svg width="18" height="18" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                        <h4 class="font-semibold text-xs sm:text-sm relative z-10">Stay Connected</h4>
+                    </div>
+                    <div class="process-card text-center p-4 sm:p-6">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);"><svg width="18" height="18" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                        <h4 class="font-semibold text-xs sm:text-sm relative z-10">Guide Decisions</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHO THIS IS FOR -->
+    <section id="who-for" class="section-padding relative z-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--accent);">Target Audience</span>
+                <h2 class="section-title font-bold mt-3 sm:mt-4">Who This Strategy Is Best For</h2>
+                <p class="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto mt-3 sm:mt-4">For businesses that attract visitors but struggle to convert them into interested customers.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div class="process-card section-reveal text-center">
+                    <div class="icon-wrapper mx-auto" style="background: linear-gradient(135deg, var(--accent), #FF8A6B);">
+                        <svg width="22" height="22" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2 relative z-10">Online Stores</h3>
+                    <p class="text-gray-400 text-sm relative z-10">Selling products directly to consumers.</p>
+                </div>
+
+                <div class="process-card section-reveal text-center" style="transition-delay: 0.1s;">
+                    <div class="icon-wrapper mx-auto" style="background: linear-gradient(135deg, var(--teal), #4DFFD4);">
+                        <svg width="22" height="22" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2 relative z-10">Service Businesses</h3>
+                    <p class="text-gray-400 text-sm relative z-10">Looking for more client inquiries.</p>
+                </div>
+
+                <div class="process-card section-reveal text-center" style="transition-delay: 0.2s;">
+                    <div class="icon-wrapper mx-auto" style="background: linear-gradient(135deg, #3B82F6, #60A5FA);">
+                        <svg width="22" height="22" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2 relative z-10">Launching Brands</h3>
+                    <p class="text-gray-400 text-sm relative z-10">Introducing new products to market.</p>
+                </div>
+
+                <div class="process-card section-reveal text-center" style="transition-delay: 0.3s;">
+                    <div class="icon-wrapper mx-auto" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);">
+                        <svg width="22" height="22" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2 relative z-10">High Traffic Sites</h3>
+                    <p class="text-gray-400 text-sm relative z-10">With traffic but low conversion rates.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHAT MAKES IT DIFFERENT -->
+    <section id="difference" class="section-padding relative z-10" style="background: linear-gradient(180deg, transparent, var(--bg-secondary));">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--teal);">The Difference</span>
+                <h2 class="section-title font-bold mt-3 sm:mt-4">What Makes This Approach Different?</h2>
+                <p class="text-base sm:text-lg text-gray-400 max-w-3xl mx-auto mt-3 sm:mt-4">We focus on what happens after visitors arrive, capturing interest and guiding them toward becoming engaged buyers.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 sm:gap-8">
+                <div class="process-card comparison-bad">
+                    <h3 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-center relative z-10">Traditional Approach</h3>
+                    <ul class="space-y-3 sm:space-y-4 relative z-10">
+                        <li class="flex items-start gap-3">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-red-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            <span class="text-sm sm:text-base text-gray-400">Focus mainly on attracting traffic</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-red-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            <span class="text-sm sm:text-base text-gray-400">Limited engagement with visitors</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-red-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            <span class="text-sm sm:text-base text-gray-400">Visitors leave without taking action</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="process-card comparison-good">
+                    <h3 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-center relative z-10">Interest Strategy Approach</h3>
+                    <ul class="space-y-3 sm:space-y-4 relative z-10">
+                        <li class="flex items-start gap-3">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 mt-0.5" style="color: var(--teal);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span class="text-sm sm:text-base text-gray-300">Focus on capturing visitor interest</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 mt-0.5" style="color: var(--teal);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span class="text-sm sm:text-base text-gray-300">Engage potential buyers with helpful content</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0 mt-0.5" style="color: var(--teal);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span class="text-sm sm:text-base text-gray-300">Guide visitors through a structured journey</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WORKING PROCESS -->
+    <section id="working-process" class="section-padding relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--accent);">Partnership</span>
+                <h2 class="section-title font-bold mt-3 sm:mt-4">How We Work With Businesses</h2>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+                <div class="process-card section-reveal" style="transition-delay: 0.1s;">
+                    <div class="flex items-start gap-3 sm:gap-4 relative z-10">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex-shrink-0 flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent), #FF8A6B);"><span class="text-lg sm:text-xl font-bold">1</span></div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Understand the Business</h3>
+                            <p class="text-gray-400 text-sm">Learn about your product, customers, and how visitors interact with your website.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card section-reveal" style="transition-delay: 0.15s;">
+                    <div class="flex items-start gap-3 sm:gap-4 relative z-10">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex-shrink-0 flex items-center justify-center" style="background: linear-gradient(135deg, var(--teal), #4DFFD4);"><span class="text-lg sm:text-xl font-bold">2</span></div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Identify Opportunities</h3>
+                            <p class="text-gray-400 text-sm">Analyze where visitors lose interest on your website.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card section-reveal" style="transition-delay: 0.2s;">
+                    <div class="flex items-start gap-3 sm:gap-4 relative z-10">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex-shrink-0 flex items-center justify-center" style="background: linear-gradient(135deg, #3B82F6, #60A5FA);"><span class="text-lg sm:text-xl font-bold">3</span></div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Implement Strategy</h3>
+                            <p class="text-gray-400 text-sm">Introduce landing page optimization, content, and lead capture systems.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card section-reveal" style="transition-delay: 0.25s;">
+                    <div class="flex items-start gap-3 sm:gap-4 relative z-10">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex-shrink-0 flex items-center justify-center" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);"><span class="text-lg sm:text-xl font-bold">4</span></div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Engage & Nurture</h3>
+                            <p class="text-gray-400 text-sm">Keep potential customers interested through helpful communication.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card section-reveal sm:col-span-2 lg:col-span-1" style="transition-delay: 0.3s;">
+                    <div class="flex items-start gap-3 sm:gap-4 relative z-10">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex-shrink-0 flex items-center justify-center" style="background: linear-gradient(135deg, #EC4899, #F472B6);"><span class="text-lg sm:text-xl font-bold">5</span></div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Improve & Optimize</h3>
+                            <p class="text-gray-400 text-sm">Continuously improve based on visitor response and interaction.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section id="testimonials" class="section-padding relative z-10" style="background: linear-gradient(180deg, var(--bg-secondary), transparent);">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--teal);">Social Proof</span>
+                <h2 class="section-title font-bold mt-3 sm:mt-4">Client Success Stories</h2>
+                <p class="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto mt-3 sm:mt-4">See how other business owners have improved their results.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 sm:gap-8">
+                <div class="testimonial-card section-reveal" style="transition-delay: 0.1s;">
+                    <div class="relative z-10">
+                        <p class="text-sm sm:text-base text-gray-300 italic mb-4 sm:mb-6">"We had traffic, but nobody was buying. After implementing the Interest Stage strategy, our lead capture increased by 40% in just two months."</p>
+                        <div class="flex items-center gap-3 sm:gap-4">
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/10 flex items-center justify-center text-lg sm:text-xl font-bold">A</div>
+                            <div>
+                                <h4 class="font-semibold text-sm sm:text-base">Adebayo O.</h4>
+                                <p class="text-gray-500 text-xs sm:text-sm">E-commerce Business Owner</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card section-reveal" style="transition-delay: 0.15s;">
+                    <div class="relative z-10">
+                        <p class="text-sm sm:text-base text-gray-300 italic mb-4 sm:mb-6">"The structured journey approach made a huge difference. We now have a system that turns curious visitors into actual paying clients."</p>
+                        <div class="flex items-center gap-3 sm:gap-4">
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/10 flex items-center justify-center text-lg sm:text-xl font-bold">C</div>
+                            <div>
+                                <h4 class="font-semibold text-sm sm:text-base">Chioma V.</h4>
+                                <p class="text-gray-500 text-xs sm:text-sm">Service Business Consultant</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BENEFITS -->
+    <section id="benefits" class="section-padding relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <div class="section-reveal">
+                    <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--teal);">Business Growth</span>
+                    <h2 class="section-title font-bold mt-3 sm:mt-4 mb-4 sm:mb-6">What This Strategy Can Do For You</h2>
+                    <p class="text-base sm:text-xl text-gray-400 mb-6 sm:mb-10">Our interest-focused approach transforms passive visitors into engaged prospects ready to buy.</p>
+                    
+                    <div class="space-y-3 sm:space-y-5">
+                        <div class="flex items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-colors group">
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110" style="background: var(--accent-glow);"><svg width="20" height="20" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                            <div><h4 class="font-semibold mb-1 text-sm sm:text-base">Turn Casual Visitors Into Prospects</h4><p class="text-gray-400 text-xs sm:text-sm">Convert browsers into genuinely interested leads.</p></div>
+                        </div>
+                        
+                        <div class="flex items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-colors group">
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110" style="background: var(--teal-glow);"><svg width="20" height="20" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                            <div><h4 class="font-semibold mb-1 text-sm sm:text-base">Build Trust With Customers</h4><p class="text-gray-400 text-xs sm:text-sm">Establish credibility through consistent communication.</p></div>
+                        </div>
+                        
+                        <div class="flex items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-colors group">
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110" style="background: rgba(59, 130, 246, 0.2);"><svg width="20" height="20" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+                            <div><h4 class="font-semibold mb-1 text-sm sm:text-base">Capture Leads Before They Leave</h4><p class="text-gray-400 text-xs sm:text-sm">Don't let potential revenue walk out the door.</p></div>
+                        </div>
+
+                        <div class="flex items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-colors group">
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110" style="background: rgba(139, 92, 246, 0.2);"><svg width="20" height="20" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                            <div><h4 class="font-semibold mb-1 text-sm sm:text-base">Guide Buyers to Purchase</h4><p class="text-gray-400 text-xs sm:text-sm">Move prospects naturally through the buying journey.</p></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section-reveal relative" style="transition-delay: 0.2s;">
+                    <div class="absolute inset-0 rounded-2xl sm:rounded-3xl" style="background: linear-gradient(135deg, var(--accent-glow), var(--teal-glow)); filter: blur(60px) sm:blur(80px); opacity: 0.4;"></div>
+                    <div class="relative p-6 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl border border-white/10" style="background: linear-gradient(145deg, rgba(33, 38, 45, 0.9), rgba(13, 17, 23, 0.95)); backdrop-filter: blur(5px);">
+                        <div class="grid grid-cols-2 gap-6 sm:gap-8">
+                            <div class="text-center"><div class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-1 sm:mb-2" style="color: var(--accent);">73%</div><p class="text-xs sm:text-sm text-gray-400">Higher Conversion Rate</p></div>
+                            <div class="text-center"><div class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-1 sm:mb-2" style="color: var(--teal);">3.2x</div><p class="text-xs sm:text-sm text-gray-400">More Leads Captured</p></div>
+                            <div class="text-center"><div class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-1 sm:mb-2" style="color: #3B82F6;">45%</div><p class="text-xs sm:text-sm text-gray-400">Lower Cost Per Sale</p></div>
+                            <div class="text-center"><div class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-1 sm:mb-2" style="color: #8B5CF6;">89%</div><p class="text-xs sm:text-sm text-gray-400">Client Satisfaction</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section-padding relative z-10" style="background: linear-gradient(180deg, transparent, var(--bg-secondary));">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--accent);">FAQ</span>
+                <h2 class="section-title font-bold mt-3 sm:mt-4">Frequently Asked Questions</h2>
+                <p class="text-base sm:text-lg text-gray-400 mt-3 sm:mt-4">Answers to common questions about the Interest Stage strategy.</p>
+            </div>
+
+            <div class="space-y-3 sm:space-y-4 section-reveal">
+                <div class="faq-item process-card">
+                    <button class="faq-question w-full text-left flex justify-between items-center text-base sm:text-lg font-semibold relative z-10" onclick="toggleFaq(this)">
+                        <span>How long does it take to see results?</span>
+                        <svg class="w-5 h-5 transform transition-transform flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <p class="pt-3 sm:pt-4 text-sm sm:text-base text-gray-400 relative z-10">Most clients start seeing measurable improvements in engagement and lead capture within the first 30 to 60 days of implementation.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item process-card">
+                    <button class="faq-question w-full text-left flex justify-between items-center text-base sm:text-lg font-semibold relative z-10" onclick="toggleFaq(this)">
+                        <span>Do I need to change my entire website?</span>
+                        <svg class="w-5 h-5 transform transition-transform flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <p class="pt-3 sm:pt-4 text-sm sm:text-base text-gray-400 relative z-10">No. We focus on specific high-impact pages and elements, such as landing pages and opt-in forms, without requiring a full website redesign.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item process-card">
+                    <button class="faq-question w-full text-left flex justify-between items-center text-base sm:text-lg font-semibold relative z-10" onclick="toggleFaq(this)">
+                        <span>Is this strategy suitable for my industry?</span>
+                        <svg class="w-5 h-5 transform transition-transform flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <p class="pt-3 sm:pt-4 text-sm sm:text-base text-gray-400 relative z-10">If your business has a website and offers a product or service, this strategy applies. It's effective for consultants, e-commerce, service providers, and B2B companies.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item process-card">
+                    <button class="faq-question w-full text-left flex justify-between items-center text-base sm:text-lg font-semibold relative z-10" onclick="toggleFaq(this)">
+                        <span>What is the first step to get started?</span>
+                        <svg class="w-5 h-5 transform transition-transform flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <p class="pt-3 sm:pt-4 text-sm sm:text-base text-gray-400 relative z-10">Simply click the "Discover My Funnel Strategy" button below to reach out via WhatsApp. We'll discuss your goals and see if the strategy fits your business.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NOT FOR -->
+    <section id="not-for" class="section-padding relative z-10">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal warning-box rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-12 text-center">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-bold mb-4 sm:mb-6">Who This Strategy Is NOT For</h2>
+                <p class="text-base sm:text-lg text-gray-400 leading-relaxed mb-4 sm:mb-6">To ensure the best results, this strategy is not the right fit for everyone.</p>
+                <ul class="text-left max-w-md mx-auto space-y-2 sm:space-y-3 text-gray-300">
+                    <li class="flex items-center gap-2 text-sm sm:text-base">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <span>Businesses with no website or online presence</span>
+                    </li>
+                    <li class="flex items-center gap-2 text-sm sm:text-base">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <span>Companies looking for overnight results</span>
+                    </li>
+                    <li class="flex items-center gap-2 text-sm sm:text-base">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <span>Those unwilling to engage with customers</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEXT STEPS -->
+    <section id="next-steps" class="section-padding relative z-10" style="background: linear-gradient(180deg, transparent, var(--bg-secondary));">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal text-center mb-10 sm:mb-16">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color: var(--teal);">Getting Started</span>
+                <h2 class="section-title font-bold mt-3 sm:mt-4">What Happens After You Reach Out?</h2>
+                <p class="text-base sm:text-lg text-gray-400 max-w-3xl mx-auto mt-3 sm:mt-4">We'll understand your business and explore how the Interest Stage strategy could help.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 sm:gap-6">
+                <div class="process-card section-reveal flex items-start gap-3 sm:gap-4" style="transition-delay: 0.1s;">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex-shrink-0 flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent), #FF8A6B);"><span class="text-lg sm:text-xl font-bold">1</span></div>
+                    <div class="relative z-10">
+                        <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Initial Conversation</h3>
+                        <p class="text-gray-400 text-sm">A short conversation to understand your business and current website performance.</p>
+                    </div>
+                </div>
+
+                <div class="process-card section-reveal flex items-start gap-3 sm:gap-4" style="transition-delay: 0.15s;">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex-shrink-0 flex items-center justify-center" style="background: linear-gradient(135deg, var(--teal), #4DFFD4);"><span class="text-lg sm:text-xl font-bold">2</span></div>
+                    <div class="relative z-10">
+                        <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Identify Opportunities</h3>
+                        <p class="text-gray-400 text-sm">Find areas where visitors lose interest and improvement opportunities.</p>
+                    </div>
+                </div>
+
+                <div class="process-card section-reveal flex items-start gap-3 sm:gap-4" style="transition-delay: 0.2s;">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex-shrink-0 flex items-center justify-center" style="background: linear-gradient(135deg, #3B82F6, #60A5FA);"><span class="text-lg sm:text-xl font-bold">3</span></div>
+                    <div class="relative z-10">
+                        <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Strategy Discussion</h3>
+                        <p class="text-gray-400 text-sm">Discuss the Interest Stage strategy and outline possible improvements.</p>
+                    </div>
+                </div>
+
+                <div class="process-card section-reveal flex items-start gap-3 sm:gap-4" style="transition-delay: 0.25s;">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex-shrink-0 flex items-center justify-center" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);"><span class="text-lg sm:text-xl font-bold">4</span></div>
+                    <div class="relative z-10">
+                        <h3 class="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Next Steps</h3>
+                        <p class="text-gray-400 text-sm">If the strategy fits, we discuss implementation steps.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section id="contact" class="section-padding relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="section-reveal relative overflow-hidden cta-section" style="background: linear-gradient(145deg, var(--card), var(--bg-secondary)); border: 1px solid var(--border);">
+                <div class="absolute inset-0 opacity-50" style="background: radial-gradient(ellipse at 30% 20%, var(--accent-glow), transparent 50%), radial-gradient(ellipse at 70% 80%, var(--teal-glow), transparent 50%);"></div>
+                <div class="relative z-10 text-center max-w-2xl mx-auto">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-xl sm:rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6 sm:mb-8 backdrop-blur-sm">
+                        <svg width="28" height="28" class="sm:w-8 sm:h-8 lg:w-10 lg:h-10" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6">Curious How This Could Work For Your Business?</h2>
+                    <p class="text-base sm:text-lg lg:text-xl text-gray-400 mb-6 sm:mb-10 leading-relaxed">If you're interested in seeing how the Interest Stage strategy can help turn your website visitors into interested customers, reach out to explore the next step.</p>
+                    <a href="https://wa.link/bkh4yn" target="_blank" rel="noopener noreferrer" class="btn-primary inline-flex items-center gap-2 sm:gap-3 text-base sm:text-lg py-3 sm:py-4 px-6 sm:px-8">
+                        <svg width="20" height="20" class="sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                        Discover My Funnel Strategy
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 sm:py-12 relative z-10 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6">
+                <div class="text-xl sm:text-2xl font-bold"><span style="color: var(--accent);">Interest</span>Flow</div>
+                <div class="flex flex-wrap justify-center gap-4 sm:gap-6">
+                    <a href="#problem" class="text-xs sm:text-sm text-gray-400 hover:text-white transition-colors">Problem</a>
+                    <a href="#why-it-works" class="text-xs sm:text-sm text-gray-400 hover:text-white transition-colors">Why It Works</a>
+                    <a href="#strategy" class="text-xs sm:text-sm text-gray-400 hover:text-white transition-colors">Strategy</a>
+                    <a href="#benefits" class="text-xs sm:text-sm text-gray-400 hover:text-white transition-colors">Benefits</a>
+                </div>
+                <p class="text-xs sm:text-sm text-gray-500">2026 InterestFlow. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Particles
+        const particlesContainer = document.getElementById('particles');
+        if (particlesContainer) {
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 4 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.background = Math.random() > 0.5 ? 'var(--accent)' : 'var(--teal)';
+                particle.style.opacity = Math.random() * 0.3 + 0.1;
+                particle.style.animationDelay = `${Math.random() * 15}s`;
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Reveal Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        document.querySelectorAll('.section-reveal').forEach(el => observer.observe(el));
+
+        // Funnel Animation
+        const funnelStages = document.querySelectorAll('.funnel-stage');
+        const funnelObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    funnelStages.forEach((stage, index) => {
+                        setTimeout(() => stage.classList.add('visible'), index * 150);
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+        const phoneFunnel = document.getElementById('phone-funnel');
+        if (phoneFunnel) funnelObserver.observe(phoneFunnel);
+
+        // Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counter = entry.target;
+                    const target = parseInt(counter.dataset.target);
+                    const duration = 2000;
+                    const increment = target / (duration / 16);
+                    let current = 0;
+                    const updateCounter = () => {
+                        current += increment;
+                        if (current < target) {
+                            counter.textContent = Math.floor(current) + '%';
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            counter.textContent = target + '%';
+                        }
+                    };
+                    updateCounter();
+                    counterObserver.unobserve(counter);
+                }
+            });
+        }, { threshold: 0.5 });
+        counters.forEach(counter => counterObserver.observe(counter));
+
+        // Navbar
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (navbar) navbar.classList.toggle('scrolled', window.pageYOffset > 100);
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    const mobileMenu = document.getElementById('mobile-menu');
+                    const menuIconOpen = document.getElementById('menu-icon-open');
+                    const menuIconClose = document.getElementById('menu-icon-close');
+                    if (mobileMenu && mobileMenu.classList.contains('active')) {
+                        mobileMenu.classList.remove('active');
+                        if (menuIconOpen) menuIconOpen.classList.remove('hidden');
+                        if (menuIconClose) menuIconClose.classList.add('hidden');
+                    }
+                }
+            });
+        });
+
+        // Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIconOpen = document.getElementById('menu-icon-open');
+        const menuIconClose = document.getElementById('menu-icon-close');
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('active');
+                if (menuIconOpen) menuIconOpen.classList.toggle('hidden');
+                if (menuIconClose) menuIconClose.classList.toggle('hidden');
+            });
+        }
+
+        // FAQ Accordion
+        function toggleFaq(button) {
+            const answer = button.nextElementSibling;
+            const icon = button.querySelector('svg');
+            
+            document.querySelectorAll('.faq-answer').forEach(a => {
+                if (a !== answer) a.classList.remove('open');
+            });
+            document.querySelectorAll('.faq-question svg').forEach(i => {
+                if (i !== icon) i.classList.remove('rotate-180');
+            });
+
+            if (answer) answer.classList.toggle('open');
+            if (icon) icon.classList.toggle('rotate-180');
+        }
+    </script>
+</body>
+</html>
